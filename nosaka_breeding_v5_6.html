@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>野坂牧場 繁殖台帳</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#f0f2f7;--bg2:#fff;--bg3:#f5f7fb;--bg4:#eaecf4;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.15);
+  --text:#1a1f2e;--text2:#4a5068;--text3:#8a90a8;
+  --accent:#2563eb;--accent2:#1d4ed8;
+  --green:#059669;--amber:#d97706;--red:#dc2626;
+  --purple:#7c3aed;--teal:#0d9488;--pink:#db2777;--orange:#ea580c;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:14px;min-height:100vh;}
+.header{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:100;}
+.header-logo{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);letter-spacing:2px;}
+.header-title{font-size:14px;font-weight:500;}
+.header-year{font-family:'DM Mono',monospace;font-size:12px;color:var(--accent);margin-left:auto;}
+.main-tabs{display:flex;gap:0;padding:0 20px;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;}
+.main-tab{padding:10px 15px;font-size:13px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;}
+.main-tab:hover{color:var(--text2);}
+.main-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.main{padding:20px;max-width:1200px;margin:0 auto;}
+/* STATS */
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.stat-label{font-size:10px;color:var(--text3);margin-bottom:5px;letter-spacing:0.5px;}
+.stat-value{font-size:20px;font-weight:500;font-family:'DM Mono',monospace;}
+/* CALENDAR */
+.week-nav{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.week-nav-btn{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:7px 14px;color:var(--text2);font-size:13px;cursor:pointer;transition:all 0.15s;font-family:'Noto Sans JP',sans-serif;}
+.week-nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.week-label{font-size:14px;font-weight:500;color:var(--text);flex:1;text-align:center;}
+.week-today-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--text3);font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;}
+.week-today-btn:hover{color:var(--accent);border-color:var(--accent);}
+.cal-event{font-size:10px;padding:2px 5px;border-radius:4px;margin-bottom:2px;cursor:pointer;display:flex;align-items:center;gap:3px;transition:opacity 0.15s;line-height:1.4;font-weight:500;}
+.cal-event:hover{opacity:0.75;}
+.ev-foal{background:#fce7f3;color:#9d174d;border-left:3px solid #ec4899;}
+.ev-estrus{background:#fef3c7;color:#92400e;border-left:3px solid #f59e0b;}
+.ev-breed{background:#dbeafe;color:#1e3a8a;border-left:3px solid #3b82f6;}
+.ev-preg{background:#d1fae5;color:#064e3b;border-left:3px solid #10b981;}
+.ev-pg{background:#ffedd5;color:#7c2d12;border-left:3px solid #f97316;}
+.ev-rectal{background:#ede9fe;color:#4c1d95;border-left:3px solid #8b5cf6;}
+.ev-blood{background:#fef2f2;color:#991b1b;border-left:3px solid #ef4444;}
+.week-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);}
+/* LIST */
+.list-controls{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.search-box{background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;width:180px;outline:none;font-family:'Noto Sans JP',sans-serif;}
+.search-box:focus{border-color:var(--accent);}
+.tbl-wrap{overflow-x:auto;}
+.mare-table{width:100%;border-collapse:collapse;min-width:650px;}
+.mare-table th{text-align:left;padding:9px 12px;font-size:10px;color:var(--text3);letter-spacing:0.5px;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--bg3);}
+.mare-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.mare-row{cursor:pointer;transition:background 0.12s;}
+.mare-row:hover{background:#f0f4ff;}
+.mare-name{font-weight:500;font-size:13px;}
+.mono{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);}
+.sub-text{font-size:11px;color:var(--text3);margin-top:2px;}
+.status-badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;white-space:nowrap;font-weight:500;}
+.s-pending{background:#dbeafe;color:#1e3a8a;}
+.s-foaled{background:#fce7f3;color:#9d174d;}
+.s-bred{background:#dbeafe;color:#1e3a8a;}
+.s-pregnant{background:#d1fae5;color:#064e3b;}
+.s-open-luteal{background:#fef3c7;color:#92400e;}
+.s-open-estrus{background:#fce7f3;color:#9d174d;}
+.s-open-pg{background:#ffedd5;color:#7c2d12;}
+.s-open-wait{background:#f3f4f6;color:#374151;}
+.s-discharged{background:#f3f4f6;color:#6b7280;}
+.days-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;}
+.days-normal{background:#d1fae5;color:#065f46;}
+.days-warn{background:#fef3c7;color:#92400e;}
+.days-info{background:#dbeafe;color:#1e40af;}
+.days-red{background:#fee2e2;color:#991b1b;}
+.p4-high{color:#dc2626;font-weight:500;}
+.p4-low{color:#059669;font-weight:500;}
+/* TYPE CHIPS */
+.type-chip{display:inline-block;font-size:10px;padding:2px 6px;border-radius:6px;white-space:nowrap;}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;backdrop-filter:blur(4px);}
+.modal-overlay.hidden{display:none;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:700px;margin:auto;overflow:hidden;}
+.modal-header{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;}
+.modal-horse-name{font-size:18px;font-weight:700;}
+.modal-horse-sub{font-size:11px;color:var(--text3);margin-top:4px;}
+.modal-close{background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;padding:0 2px;line-height:1;}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:18px 22px;max-height:78vh;overflow-y:auto;}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;}
+.sec-title{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;margin-top:20px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+.sec-title:first-child{margin-top:0;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.info-field{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 11px;}
+.info-field label{display:block;font-size:10px;color:var(--text3);margin-bottom:4px;}
+.info-field input,.info-field select{background:none;border:none;color:var(--text);font-size:13px;font-family:'Noto Sans JP',sans-serif;width:100%;outline:none;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;}
+.info-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px;}
+.info-field{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px 9px;}
+.info-field label{display:block;font-size:9px;color:var(--text3);margin-bottom:3px;letter-spacing:0.3px;}
+.info-field input,.info-field select{background:none;border:none;color:var(--text);font-size:12px;font-family:'Noto Sans JP',sans-serif;width:100%;outline:none;}
+.info-field input[type=date],.info-field input[type=number]{color-scheme:light;}
+.info-field select option{background:var(--bg3);}
+.info-field .computed{font-size:12px;color:var(--teal);font-family:'DM Mono',monospace;}
+.sec-title{font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;margin-top:14px;padding-bottom:3px;border-bottom:1px solid var(--border);}
+.sec-title:first-child{margin-top:0;}
+.p4-table{width:100%;border-collapse:collapse;margin-bottom:6px;}
+.p4-table th{font-size:10px;color:var(--text3);padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;}
+.p4-table td{padding:6px 8px;border-bottom:1px solid var(--border);font-size:12px;}
+.p4-add-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;}
+.p4-input{background:var(--bg3);border:1px solid var(--border2);border-radius:7px;padding:6px 10px;color:var(--text);font-size:13px;font-family:'Noto Sans JP',sans-serif;outline:none;width:130px;color-scheme:light;}
+.p4-input:focus{border-color:var(--accent);}
+.p4-val-input{width:90px;}
+.p4-btn{background:var(--accent2);border:none;border-radius:7px;padding:6px 14px;color:#fff;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;}
+.p4-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;padding:2px 6px;}
+.p4-del:hover{color:var(--red);}
+.btn-primary{background:var(--accent2);border:none;border-radius:8px;padding:10px 20px;color:#fff;font-size:13px;font-family:'Noto Sans JP',sans-serif;cursor:pointer;}
+.btn-primary:hover{opacity:0.9;}
+.btn-secondary{background:none;border:1px solid var(--border2);border-radius:8px;padding:10px 20px;color:var(--text2);font-size:13px;font-family:'Noto Sans JP',sans-serif;cursor:pointer;}
+.btn-secondary:hover{border-color:var(--text2);}
+.btn-danger{background:none;border:1px solid #fca5a5;border-radius:8px;padding:10px 20px;color:#dc2626;font-size:13px;font-family:'Noto Sans JP',sans-serif;cursor:pointer;}
+.btn-danger:hover{background:#fee2e2;}
+.empty-state{text-align:center;padding:40px 0;color:var(--text3);font-size:13px;}
+@media(max-width:700px){.stat-row{grid-template-columns:repeat(3,1fr);}}
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="header-logo">NOSAKA</span>
+  <span class="header-title">野坂牧場 繁殖台帳</span>
+  <span class="header-year" id="header-year">2026</span>
+  <button onclick="showNewYearDialog()" style="background:none;border:1px solid var(--border2);border-radius:7px;padding:5px 12px;color:var(--text2);font-size:11px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;margin-left:8px">新年度開始</button>
+</div>
+<div class="main-tabs">
+  <div class="main-tab active" onclick="switchMain('calendar')">カレンダー</div>
+  <div class="main-tab" onclick="switchMain('breeding')">繁殖管理</div>
+  <div class="main-tab" onclick="switchMain('breed-list')">種付後経過</div>
+  <div class="main-tab" onclick="switchMain('preg-list')">受胎後経過</div>
+  <div class="main-tab" onclick="switchMain('foal0')">当歳馬</div>
+  <div class="main-tab" onclick="switchMain('foal1')">一歳馬</div>
+  <div class="main-tab" onclick="switchMain('discharged')">退厩馬</div>
+</div>
+<div class="main">
+
+  <!-- CALENDAR -->
+  <div id="tab-calendar">
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-label">繁殖牝馬</div><div class="stat-value" style="color:var(--accent)" id="st-total">0</div></div>
+      <div class="stat-card"><div class="stat-label">分娩済</div><div class="stat-value" style="color:var(--pink)" id="st-foaled">0</div></div>
+      <div class="stat-card"><div class="stat-label">受胎確認</div><div class="stat-value" style="color:var(--green)" id="st-pregnant">0</div></div>
+      <div class="stat-card"><div class="stat-label">種付済</div><div class="stat-value" style="color:var(--accent)" id="st-bred">0</div></div>
+      <div class="stat-card"><div class="stat-label">空胎</div><div class="stat-value" style="color:var(--amber)" id="st-open">0</div></div>
+    </div>
+    <div class="week-nav">
+      <button class="week-nav-btn" onclick="weekOffset(-1)">← 前週</button>
+      <span class="week-label" id="week-label"></span>
+      <button class="week-today-btn" onclick="weekOffset(0,true)">今週</button>
+      <button class="week-nav-btn" onclick="weekOffset(1)">次週 →</button>
+    </div>
+    <div id="week-grid"></div>
+    <div class="week-legend">
+      <div class="legend-item"><span style="width:10px;height:10px;background:#ec4899;display:inline-block;border-radius:2px"></span>分娩</div>
+      <div class="legend-item"><span style="width:10px;height:10px;background:#f59e0b;display:inline-block;border-radius:2px"></span>発情検査</div>
+      <div class="legend-item"><span style="width:10px;height:10px;background:#3b82f6;display:inline-block;border-radius:2px"></span>種付</div>
+      <div class="legend-item"><span style="width:10px;height:10px;background:#10b981;display:inline-block;border-radius:2px"></span>妊娠鑑定</div>
+      <div class="legend-item"><span style="width:10px;height:10px;background:#f97316;display:inline-block;border-radius:2px"></span>PG投与</div>
+      <div class="legend-item"><span style="width:10px;height:10px;background:#8b5cf6;display:inline-block;border-radius:2px"></span>直腸検査</div>
+    </div>
+  </div>
+
+  <!-- 繁殖管理 -->
+  <div id="tab-breeding" style="display:none">
+    <div class="list-controls">
+      <input class="search-box" type="text" placeholder="馬名で検索…" oninput="filterBreeding(this.value)" />
+      <button style="background:var(--accent2);border:none;border-radius:8px;padding:8px 16px;color:#fff;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif" onclick="openAddMare()">＋ 繁殖牝馬を追加</button>
+    </div>
+    <div class="tbl-wrap">
+    <table class="mare-table">
+      <thead><tr>
+        <th>#</th><th>繁殖牝馬</th><th>状態</th><th>出産日</th><th>出産後経過</th>
+        <th>最終カルテ</th><th>次回予定</th>
+      </tr></thead>
+      <tbody id="tbody-breeding"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- 種付後経過 -->
+  <div id="tab-breed-list" style="display:none">
+    <div class="list-controls">
+      <input class="search-box" type="text" placeholder="馬名で検索…" oninput="filterBreedList(this.value)" />
+    </div>
+    <div class="tbl-wrap">
+    <table class="mare-table">
+      <thead><tr>
+        <th>#</th><th>繁殖牝馬</th><th>種牡馬</th><th>種付日</th>
+        <th>種付後経過</th><th>妊娠鑑定予定</th><th>状態</th>
+      </tr></thead>
+      <tbody id="tbody-breed-list"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- 受胎後経過 -->
+  <div id="tab-preg-list" style="display:none">
+    <div class="list-controls">
+      <input class="search-box" type="text" placeholder="馬名で検索…" oninput="filterPregList(this.value)" />
+    </div>
+    <div class="tbl-wrap">
+    <table class="mare-table">
+      <thead><tr>
+        <th>#</th><th>繁殖牝馬</th><th>種牡馬</th><th>受胎確認日</th>
+        <th>受胎後経過</th><th>出産予定日</th><th>状態</th>
+      </tr></thead>
+      <tbody id="tbody-preg-list"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- 当歳馬 -->
+  <div id="tab-foal0" style="display:none">
+    <div class="list-controls">
+      <input class="search-box" type="text" placeholder="馬名・母馬名で検索…" oninput="filterFoals(this.value,0)" />
+      <button style="background:var(--accent2);border:none;border-radius:8px;padding:8px 16px;color:#fff;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif" onclick="openAddFoal(0)">＋ 手動追加</button>
+    </div>
+    <div class="tbl-wrap">
+    <table class="mare-table">
+      <thead><tr>
+        <th>#</th><th>馬名</th><th>性別</th><th>毛色</th><th>生年月日</th>
+        <th>日齢</th><th>父馬</th><th>入厩日</th><th>状態</th>
+      </tr></thead>
+      <tbody id="tbody-foal0"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- 一歳馬 -->
+  <div id="tab-foal1" style="display:none">
+    <div class="list-controls">
+      <input class="search-box" type="text" placeholder="馬名・母馬名で検索…" oninput="filterFoals(this.value,1)" />
+      <button style="background:var(--accent2);border:none;border-radius:8px;padding:8px 16px;color:#fff;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif" onclick="openAddFoal(1)">＋ 手動追加</button>
+    </div>
+    <div class="tbl-wrap">
+    <table class="mare-table">
+      <thead><tr>
+        <th>#</th><th>馬名</th><th>性別</th><th>毛色</th><th>生年月日</th>
+        <th>日齢</th><th>父馬</th><th>セール・移動先</th><th>調教師</th><th>状態</th>
+      </tr></thead>
+      <tbody id="tbody-foal1"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- 退厩馬 -->
+  <div id="tab-discharged" style="display:none">
+    <div class="list-controls">
+      <input class="search-box" type="text" placeholder="馬名で検索…" oninput="filterDischarged(this.value)" />
+    </div>
+    <div class="tbl-wrap">
+    <table class="mare-table">
+      <thead><tr>
+        <th>#</th><th>馬名</th><th>種別</th><th>退厩日</th><th>移動先・理由</th><th>メモ</th>
+      </tr></thead>
+      <tbody id="tbody-discharged"></tbody>
+    </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL 繁殖牝馬 -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeBg(event)">
+<div class="modal">
+  <div class="modal-header">
+    <div>
+      <div class="modal-horse-name" id="m-name"></div>
+      <div class="modal-horse-sub" id="m-sub"></div>
+    </div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+  </div>
+  <div class="modal-body" id="m-body"></div>
+  <div class="modal-footer" style="justify-content:space-between">
+    <button class="btn-danger" onclick="dischargeModal()">退厩</button>
+    <button class="btn-secondary" onclick="closeModal()" style="padding:8px 20px">閉じる</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL 産駒 -->
+<div class="modal-overlay hidden" id="foal-modal-overlay" onclick="closeFoalBg(event)">
+<div class="modal">
+  <div class="modal-header">
+    <div><div class="modal-horse-name" id="fm-name"></div><div class="modal-horse-sub" id="fm-sub"></div></div>
+    <button class="modal-close" onclick="closeFoalModal()">✕</button>
+  </div>
+  <div class="modal-body" id="fm-body"></div>
+  <div class="modal-footer" style="justify-content:space-between">
+    <button class="btn-danger" onclick="dischargeFoal()">退厩</button>
+    <button class="btn-secondary" onclick="closeFoalModal()" style="padding:8px 20px">閉じる</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ===== DATA =====
+let THIS_YEAR = 2026;
+
+const MARES_DEFAULT = [
+  {id:1, no:'①', name:'スティルライフ',    age:8,  sire:'アルクトス',         plannedFoal:'2026-02-23', actualFoal:'2026-03-09', foalSex:'牝', coat:'黒鹿毛', gestPrev1:null, nextSire:'アルクトス',         status:'foaled',  admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:2, no:'②', name:'ディーズフェイク',   age:11, sire:'カフェファラオ',      plannedFoal:'2026-03-06', actualFoal:'2026-03-31', foalSex:'牡', coat:'鹿毛',   gestPrev1:338,  nextSire:'カフェファラオ',   status:'foaled',  admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:3, no:'③', name:'ブライスガウ',       age:13, sire:'ドレフォン',          plannedFoal:'2026-03-26', actualFoal:null, foalSex:null, coat:null, gestPrev1:335,  nextSire:'ドレフォン',          status:'pending', admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:4, no:'④', name:'アサケゴマ',         age:16, sire:'ダノンレジェンド',    plannedFoal:'2026-03-26', actualFoal:null, foalSex:null, coat:null, gestPrev1:341,  nextSire:'ダノンレジェンド',    status:'pending', admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:5, no:'⑤', name:'ブリトニーバローズ', age:10, sire:'ゴールデンバローズ',  plannedFoal:'2026-03-29', actualFoal:null, foalSex:null, coat:null, gestPrev1:337,  nextSire:'ゴールデンバローズ',  status:'pending', admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:6, no:'⑥', name:'クツワノジョウ',     age:9,  sire:'シャンハイボビー',    plannedFoal:'2026-04-01', actualFoal:null, foalSex:null, coat:null, gestPrev1:null, nextSire:'イグナイダー',        status:'pending', admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:7, no:'⑦', name:'クイックモーション', age:13, sire:'パンサラッサ',        plannedFoal:'2026-04-09', actualFoal:null, foalSex:null, coat:null, gestPrev1:340,  nextSire:'パンサラッサ',        status:'pending', admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:8, no:'⑧', name:'リビングマイライフ', age:10, sire:'フィレンツェファイア', plannedFoal:'2026-04-15', actualFoal:null, foalSex:null, coat:null, gestPrev1:336,  nextSire:'フィレンツェファイア', status:'pending', admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:9, no:'⑨', name:'ステラータ',         age:9,  sire:'キセキ',              plannedFoal:'2026-04-16', actualFoal:null, foalSex:null, coat:null, gestPrev1:null, nextSire:'キセキ',              status:'pending', admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:'初仔'},
+  {id:10,no:'⑩', name:'エレガンテレイナ',   age:9,  sire:'セリフォス',          plannedFoal:'2026-04-16', actualFoal:null, foalSex:null, coat:null, gestPrev1:null, nextSire:'セリフォス',          status:'pending', admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:11,no:'⑪', name:'アーリースプリング', age:20, sire:'ドレフォン',          plannedFoal:'2026-05-12', actualFoal:null, foalSex:null, coat:null, gestPrev1:342,  nextSire:'ドレフォン',          status:'pending', admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:12,no:'⑫', name:'テリオスベル',       age:9,  sire:'',                   plannedFoal:'', actualFoal:null, foalSex:null, coat:null, gestPrev1:null, nextSire:'ロードカナロア',     status:'open',    admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:13,no:'⑬', name:'ビヴァレッジクイーン',age:16,sire:'',                   plannedFoal:'', actualFoal:null, foalSex:null, coat:null, gestPrev1:null, nextSire:'',                   status:'open',    admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:14,no:'⑭', name:'ミカルベウス',       age:15, sire:'',                   plannedFoal:'', actualFoal:null, foalSex:null, coat:null, gestPrev1:null, nextSire:'',                   status:'open',    admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:15,no:'⑮', name:'ナムラエンジェル',   age:15, sire:'',                   plannedFoal:'', actualFoal:null, foalSex:null, coat:null, gestPrev1:null, nextSire:'',                   status:'open',    admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+  {id:16,no:'⑯', name:'ディーズローリエ',   age:9,  sire:'ソウルラッシュ',     plannedFoal:'', actualFoal:null, foalSex:null, coat:null, gestPrev1:null, nextSire:'ソウルラッシュ',     status:'open',    admitDate:'2026-01-15', dischargeDate:null, dischargeReason:'', karteRecords:[], p4Records:[], notes:''},
+];
+
+let FOALS = [];
+let MARES = JSON.parse(JSON.stringify(MARES_DEFAULT));
+let currentId = null;
+let currentFoalId = null;
+let weekStart = null;
+
+const STORE_KEY = 'nosaka_breeding_v5';
+
+function loadData(){
+  try{
+    const s=localStorage.getItem(STORE_KEY);
+    if(s){
+      const d=JSON.parse(s);
+      THIS_YEAR=d.thisYear||2026;
+      if(d.mares){
+        // 保存済みマスタを読み込み（新規IDは追加、既存IDは上書き）
+        MARES=d.mares;
+      }
+      if(d.foals) FOALS=d.foals;
+    }
+  }catch(e){}
+  MARES.forEach(m=>{
+    if(!m.karteRecords)m.karteRecords=[];
+    if(!m.p4Records)m.p4Records=[];
+    if(!m.admitDate)m.admitDate=THIS_YEAR+'-01-15';
+    if(!m.birthDate)m.birthDate='';
+    if(!m.mareCoat)m.mareCoat='';
+    if(!m.father)m.father='';
+    if(!m.mother)m.mother='';
+    if(!m.motherFather)m.motherFather='';
+    if(!m.owner)m.owner='';
+    if(!m.breeder)m.breeder='';
+    if(!m.raceRecord)m.raceRecord='';
+    if(!m.healthMemo)m.healthMemo='';
+    if(!m.foalHistory)m.foalHistory=[];
+    if(!m.karteArchive)m.karteArchive={};  // {2026:[...], 2027:[...]}
+  });
+  document.getElementById('header-year').textContent=THIS_YEAR;
+  syncFoalsFromMares();
+}
+
+function saveData(){
+  try{
+    localStorage.setItem(STORE_KEY,JSON.stringify({thisYear:THIS_YEAR,mares:MARES,foals:FOALS}));
+  }catch(e){}
+}
+
+// 出産記録から当歳・一歳馬を自動同期
+function syncFoalsFromMares(){
+  MARES.forEach(m=>{
+    if(!m.actualFoal) return;
+    const yr=new Date(m.actualFoal).getFullYear();
+    if(yr!==THIS_YEAR && yr!==THIS_YEAR-1) return;
+    const exists=FOALS.find(f=>f.mareId===m.id && f.birthYear===yr);
+    if(!exists){
+      FOALS.push({
+        id:'f'+Date.now()+m.id,
+        name:m.name+'の'+yr+'年産',
+        sex:m.foalSex||'',
+        coat:m.coat||'',
+        birthDate:m.actualFoal,
+        birthYear:yr,
+        mareId:m.id,
+        mareName:m.name,
+        sireName:m.sire||'',
+        admitDate:m.actualFoal,   // 入厩日＝生まれた日
+        dischargeDate:null,
+        dischargeReason:'',
+        destination:'',
+        salePlan:'',              // セール予定
+        saleDate:'',              // セール予定日
+        trainer:'',               // 調教師
+        trainingFarm:'',          // 育成場
+        scheduledDischarge:'',    // 退厩予定日
+        notes:'',
+        status:'in'
+      });
+    } else {
+      if(!exists.sex) exists.sex=m.foalSex||'';
+      if(!exists.coat) exists.coat=m.coat||'';
+      if(!exists.sireName) exists.sireName=m.sire||'';
+    }
+  });
+}
+
+// ===== 新年度繰り越し =====
+function showNewYearDialog(){
+  const nextYear=THIS_YEAR+1;
+  const msg=`新年度（${nextYear}年）を開始しますか？\n\n以下の処理を行います：\n` +
+    `・繁殖牝馬の今年の種付・分娩記録を出産歴にアーカイブ\n` +
+    `・カルテ記録を${THIS_YEAR}年アーカイブに保存\n` +
+    `・各馬の年齢を+1歳更新\n` +
+    `・今年の産駒フィールドをリセット（nextSire→sireに引き継ぎ）\n` +
+    `・当歳馬（${THIS_YEAR}年生）→ 一歳馬に昇格\n` +
+    `・一歳馬（${THIS_YEAR-1}年生）→ 移動確認ダイアログへ\n\n` +
+    `この操作は取り消せません。実行しますか？`;
+  if(!confirm(msg)) return;
+  executeNewYear(nextYear);
+}
+
+function executeNewYear(nextYear){
+  // 1. 一歳馬（THIS_YEAR-1年生）の移動確認
+  const yearlings=FOALS.filter(f=>f.birthYear===THIS_YEAR-1&&f.status==='in');
+  yearlings.forEach(f=>{
+    const dest=prompt(`【一歳馬】${f.name||f.mareName+'産駒'} の移動先を入力してください\n（セール名・育成牧場名など。スキップする場合はキャンセル）`,'');
+    if(dest!==null){
+      f.status='discharged';
+      f.dischargeDate=today();
+      f.destination=dest;
+      f.dischargeReason=dest?'移動（'+dest+')':'移動';
+    }
+  });
+
+  // 2. 繁殖牝馬の年度繰り越し
+  MARES.forEach(m=>{
+    if(m.dischargeDate) return;
+    // カルテをアーカイブ
+    if(!m.karteArchive) m.karteArchive={};
+    if(m.karteRecords&&m.karteRecords.length){
+      m.karteArchive[THIS_YEAR]=[...m.karteRecords];
+    }
+    // 今年の分娩記録を出産歴に追加
+    if(m.actualFoal&&m.sire){
+      if(!m.foalHistory) m.foalHistory=[];
+      const already=m.foalHistory.some(h=>h.year===THIS_YEAR);
+      if(!already){
+        m.foalHistory.unshift({
+          year:THIS_YEAR,
+          sire:m.sire,
+          sex:m.foalSex||'',
+          name:''
+        });
+      }
+    }
+    // 在胎日数を前年に引き継ぎ
+    const thisGest=gestDays(m);
+    if(thisGest) m.gestPrev1=thisGest;
+    // リセット
+    m.age=(m.age||0)+1;
+    m.sire=m.nextSire||'';
+    m.nextSire='';
+    m.plannedFoal='';
+    m.actualFoal=null;
+    m.foalSex=null;
+    m.coat=null;
+    m.status='open';
+    m.karteRecords=[];
+    m.p4Records=[];
+  });
+
+  // 3. 年度更新
+  THIS_YEAR=nextYear;
+  document.getElementById('header-year').textContent=THIS_YEAR;
+
+  saveData();
+  alert(`${nextYear}年度への繰り越しが完了しました。`);
+  buildCalendar();
+  buildCurrentTab();
+}
+
+// ===== HELPERS =====
+function pad(n){return String(n).padStart(2,'0');}
+function dateStr2(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
+function addDays(s,n){if(!s)return null;const d=new Date(s);d.setDate(d.getDate()+n);return dateStr2(d);}
+function daysDiff(a,b){if(!a||!b)return null;return Math.round((new Date(b)-new Date(a))/86400000);}
+function today(){return dateStr2(new Date());}
+function elapsedDays(from){return daysDiff(from,today());}
+function fmtDate(s){if(!s)return '—';const d=new Date(s);return `${d.getMonth()+1}/${d.getDate()}`;}
+function fmtDateFull(s){if(!s)return '—';const d=new Date(s);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;}
+function gestDays(m){
+  if(!m.actualFoal||!m.plannedFoal)return null;
+  return daysDiff(addDays(m.plannedFoal,-335),m.actualFoal);
+}
+function p4Status(m){
+  if(!m.p4Records||!m.p4Records.length)return 'wait';
+  const last=[...m.p4Records].sort((a,b)=>a.date>b.date?-1:1)[0];
+  const lastPg=(m.karteRecords||[]).filter(r=>r.type==='pg').sort((a,b)=>a.date>b.date?-1:1)[0];
+  if(lastPg && lastPg.date>=last.date)return 'pg';
+  return parseFloat(last.value)>=1.0?'luteal':'estrus';
+}
+function p4StatusLabel(st){return {luteal:'黄体期',estrus:'発情期',pg:'PG投与済',wait:'採血待ち'}[st]||'—';}
+function p4StatusCls(st){return {luteal:'s-open-luteal',estrus:'s-open-estrus',pg:'s-open-pg',wait:'s-open-wait'}[st]||'s-open-wait';}
+function nextThursday(from){
+  const base=from?new Date(from):new Date();
+  base.setDate(base.getDate()+1);
+  while(base.getDay()!==4)base.setDate(base.getDate()+1);
+  return dateStr2(base);
+}
+function daysBadge(n,cls){if(n==null)return '—';return `<span class="days-badge ${cls}">${n}日</span>`;}
+
+const TLABEL={breed:'種付',estrus:'発情検査',pg:'PG投与',rectal:'直腸検査',blood:'採血',preg_check:'妊娠鑑定',pregnant:'受胎確認',not_preg:'不受胎',foal_plan:'分娩予定',other:'その他'};
+const TBGMAP={breed:'#dbeafe',estrus:'#fef3c7',pg:'#ffedd5',rectal:'#ede9fe',blood:'#fef2f2',preg_check:'#d1fae5',not_preg:'#fee2e2',foal_plan:'#fce7f3',other:'#f3f4f6'};
+const TTXMAP={breed:'#1e3a8a',estrus:'#92400e',pg:'#7c2d12',rectal:'#4c1d95',blood:'#991b1b',preg_check:'#064e3b',not_preg:'#991b1b',foal_plan:'#9d174d',other:'#374151'};
+
+function typeChip(type){
+  return `<span class="type-chip" style="background:${TBGMAP[type]||'#f3f4f6'};color:${TTXMAP[type]||'#374151'}">${TLABEL[type]||type}</span>`;
+}
+
+function nextSchedule(m){
+  const td=today();
+  const kRecs=m.karteRecords||[];
+  const rows=[];
+  kRecs.forEach(r=>{
+    if(r.type==='breed'){
+      const pd=addDays(r.date,15);
+      const done=kRecs.some(k=>k.type==='preg_check'&&k.parentId===r.id&&k.done);
+      if(!done&&pd>=td)rows.push({date:pd,label:'妊娠鑑定',type:'preg_check'});
+    }
+    if(r.type==='pg'){
+      const rd=addDays(r.date,3);
+      const done=kRecs.some(k=>k.type==='rectal'&&k.parentId===r.id&&k.done);
+      if(!done&&rd>=td)rows.push({date:rd,label:'直腸検査',type:'rectal'});
+    }
+  });
+  if(m.actualFoal){
+    const e9=addDays(m.actualFoal,9);
+    const done9=(m.karteRecords||[]).some(k=>k.type==='estrus'&&k.date===e9);
+    if(!done9&&e9>=td)rows.push({date:e9,label:'初回発情検査',type:'estrus'});
+  }
+  rows.sort((a,b)=>a.date>b.date?1:-1);
+  return rows[0]||null;
+}
+
+function statusLabel(m){
+  const map={pending:'出産予定',foaled:'分娩済',bred:'種付済',pregnant:'受胎確認',open:'空胎'};
+  return map[m.status]||'—';
+}
+function statusCls(m){
+  const map={pending:'s-pending',foaled:'s-foaled',bred:'s-bred',pregnant:'s-pregnant',open:'s-open-wait'};
+  if(m.status==='open')return p4StatusCls(p4Status(m));
+  return map[m.status]||'s-pending';
+}
+
+// ===== CALENDAR =====
+function getWeekStart(ref){const d=new Date(ref);const dow=d.getDay();d.setDate(d.getDate()+(dow===0?-6:1-dow));d.setHours(0,0,0,0);return d;}
+function weekOffset(delta,reset){
+  if(reset||!weekStart)weekStart=getWeekStart(new Date());
+  else{weekStart=new Date(weekStart);weekStart.setDate(weekStart.getDate()+delta*7);}
+  buildCalendar();
+}
+function buildEvMap(){
+  const ev={};
+  function add(date,mare,type,label){if(!date)return;if(!ev[date])ev[date]=[];ev[date].push({mare,type,label});}
+  MARES.filter(m=>!m.dischargeDate).forEach(m=>{
+    if(m.plannedFoal)add(m.plannedFoal,m,'ev-foal','出産予定');
+    if(m.actualFoal){add(m.actualFoal,m,'ev-foal','分娩');add(addDays(m.actualFoal,9),m,'ev-estrus','初回発情');}
+    (m.karteRecords||[]).forEach(r=>{
+      const tmap={breed:'ev-breed',estrus:'ev-estrus',pg:'ev-pg',rectal:'ev-rectal',blood:'ev-blood',preg_check:'ev-preg',pregnant:'ev-preg',not_preg:'ev-rectal',foal_plan:'ev-foal',other:'ev-estrus'};
+      add(r.date,m,tmap[r.type]||'ev-estrus',TLABEL[r.type]||r.type);
+      if(r.type==='breed'&&!((m.karteRecords||[]).some(k=>k.type==='preg_check'&&k.parentId===r.id)))add(addDays(r.date,15),m,'ev-preg','妊娠鑑定');
+      if(r.type==='pg'&&!((m.karteRecords||[]).some(k=>k.type==='rectal'&&k.parentId===r.id)))add(addDays(r.date,3),m,'ev-rectal','直腸検査');
+    });
+  });
+  return ev;
+}
+function buildCalendar(){
+  if(!weekStart)weekStart=getWeekStart(new Date());
+  const evMap=buildEvMap();
+  const grid=document.getElementById('week-grid');
+  const tdStr=today();
+  const DOW=['月','火','水','木','金','土','日'];
+  const DOWC=['#374151','#374151','#374151','#374151','#374151','#2563eb','#dc2626'];
+  const dotC={'ev-foal':'#ec4899','ev-estrus':'#f59e0b','ev-breed':'#3b82f6','ev-preg':'#10b981','ev-pg':'#f97316','ev-rectal':'#8b5cf6','ev-blood':'#ef4444'};
+  const bgC={'ev-foal':'#fce7f3','ev-estrus':'#fef3c7','ev-breed':'#dbeafe','ev-preg':'#d1fae5','ev-pg':'#ffedd5','ev-rectal':'#ede9fe','ev-blood':'#fef2f2'};
+  const txC={'ev-foal':'#9d174d','ev-estrus':'#92400e','ev-breed':'#1e3a8a','ev-preg':'#064e3b','ev-pg':'#7c2d12','ev-rectal':'#4c1d95','ev-blood':'#991b1b'};
+  const weekColors=['#eff6ff','#f0fdf4','#fdf4ff'];
+  const weekBorderColors=['#bfdbfe','#bbf7d0','#e9d5ff'];
+  const weekLabels=['今週','来週','再来週'];
+
+  // 3週分の全日付でmaxEvを計算
+  const allDays=[];
+  for(let w=0;w<3;w++) for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(d.getDate()+w*7+i);allDays.push(d);}
+  const maxEv=Math.max(...allDays.map(d=>(evMap[dateStr2(d)]||[]).length),1);
+  const cellH=Math.max(52,maxEv*25+8);
+
+  const firstDay=allDays[0], lastDay=allDays[20];
+  const fmt=d=>`${d.getMonth()+1}月${d.getDate()}日`;
+  document.getElementById('week-label').textContent=`${firstDay.getFullYear()}年 ${fmt(firstDay)} 〜 ${fmt(lastDay)}`;
+
+  let html='';
+  for(let w=0;w<3;w++){
+    const days=[];
+    for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(d.getDate()+w*7+i);days.push(d);}
+    const monthLabel=[...new Set(days.map(d=>`${d.getMonth()+1}月`))].join('・');
+
+    html+=`<div style="background:#fff;border:1px solid var(--border);border-top:3px solid ${weekBorderColors[w]};border-radius:12px;overflow:hidden;margin-bottom:10px">`;
+    // 週ラベル
+    html+=`<div style="padding:5px 12px;background:${weekColors[w]};border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px">
+      <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);font-weight:500">${monthLabel}</span>
+      <span style="background:${weekBorderColors[w]};color:var(--text2);font-size:10px;padding:1px 8px;border-radius:10px">${weekLabels[w]}</span>
+    </div>`;
+    // 曜日ヘッダー
+    html+=`<div style="display:grid;grid-template-columns:44px repeat(7,1fr);border-bottom:1px solid var(--border)">`;
+    html+=`<div style="border-right:1px solid var(--border)"></div>`;
+    days.forEach((d,i)=>{
+      const ds=dateStr2(d);const isT=ds===tdStr;
+      const ns=isT?`display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#2563eb;color:#fff;font-size:12px;font-family:'DM Mono',monospace;`:`font-size:15px;font-family:'DM Mono',monospace;color:${DOWC[i]};`;
+      html+=`<div style="padding:6px 3px;text-align:center;border-left:1px solid var(--border)${isT?';background:#eff6ff':''}"><div style="font-size:10px;color:${DOWC[i]};margin-bottom:2px">${DOW[i]}</div><div style="${ns}">${d.getDate()}</div></div>`;
+    });
+    html+=`</div>`;
+    // イベント行
+    html+=`<div style="display:grid;grid-template-columns:44px repeat(7,1fr)">`;
+    html+=`<div style="border-right:1px solid var(--border);display:flex;align-items:flex-start;justify-content:center;padding-top:8px"><span style="font-size:9px;color:var(--text3);writing-mode:vertical-rl;letter-spacing:1px">予定</span></div>`;
+    days.forEach((d,i)=>{
+      const ds=dateStr2(d);const isT=ds===tdStr;const evs=evMap[ds]||[];
+      html+=`<div style="border-left:1px solid var(--border);padding:3px;min-height:${cellH}px;background:${isT?'#eff6ff':'#fff'}">`;
+      evs.forEach(ev=>{
+        html+=`<div class="cal-event" style="background:${bgC[ev.type]||'#f3f4f6'};border-left:3px solid ${dotC[ev.type]||'#9ca3af'};color:${txC[ev.type]||'#374151'}" onclick="openModal(${ev.mare.id})"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${ev.mare.name}</span><span style="font-size:9px;opacity:0.65;flex-shrink:0;white-space:nowrap">${ev.label}</span></div>`;
+      });
+      html+=`</div>`;
+    });
+    html+=`</div></div>`;
+  }
+  grid.innerHTML=html;
+  updateStats();
+}
+function updateStats(){
+  const active=MARES.filter(m=>!m.dischargeDate);
+  document.getElementById('st-total').textContent=active.length;
+  document.getElementById('st-foaled').textContent=active.filter(m=>m.actualFoal).length;
+  document.getElementById('st-pregnant').textContent=active.filter(m=>m.status==='pregnant').length;
+  document.getElementById('st-bred').textContent=active.filter(m=>m.status==='bred').length;
+  document.getElementById('st-open').textContent=active.filter(m=>m.status==='open').length;
+}
+
+// ===== 繁殖管理一覧 =====
+function buildBreeding(q){
+  const tbody=document.getElementById('tbody-breeding');
+  const list=MARES.filter(m=>!m.dischargeDate).filter(m=>!q||m.name.includes(q));
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="9"><div class="empty-state">該当なし</div></td></tr>`;return;}
+  tbody.innerHTML=list.map(m=>{
+    const kRecs=[...(m.karteRecords||[])].sort((a,b)=>a.date>b.date?-1:1);
+    const lastK=kRecs[0];
+    const lastKHtml=lastK?`<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span class="mono" style="font-size:11px">${fmtDate(lastK.date)}</span>${typeChip(lastK.type)}${lastK.text?`<span style="font-size:11px;color:var(--text2)">${lastK.text.slice(0,18)}${lastK.text.length>18?'…':''}</span>`:''}</div>`:'<span style="color:var(--text3);font-size:11px">記録なし</span>';
+    const nxt=nextSchedule(m);
+    const nxtHtml=nxt?`<div style="display:flex;align-items:center;gap:4px"><span class="mono" style="font-size:11px;color:var(--accent)">${fmtDate(nxt.date)}</span>${typeChip(nxt.type)}</div>`:'—';
+    const el=m.actualFoal?elapsedDays(m.actualFoal):null;
+    return `<tr class="mare-row" onclick="openModal(${m.id})">
+      <td><span class="mono" style="color:var(--text3)">${m.no}</span></td>
+      <td><div class="mare-name">${m.name}</div>${m.notes?`<div class="sub-text" style="color:var(--amber)">${m.notes}</div>`:''}</td>
+      <td><span class="status-badge ${statusCls(m)}">${statusLabel(m)}</span></td>
+      <td><span class="mono">${fmtDate(m.actualFoal)}</span></td>
+      <td>${el!=null?daysBadge(el,el>60?'days-warn':'days-normal'):'—'}</td>
+      <td>${lastKHtml}</td>
+      <td>${nxtHtml}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== 種付後経過 =====
+function buildBreedList(q){
+  const tbody=document.getElementById('tbody-breed-list');
+  const list=MARES.filter(m=>!m.dischargeDate&&(m.status==='bred'||m.status==='pregnant')).filter(m=>!q||m.name.includes(q));
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state">種付済みの馬がいません</div></td></tr>`;return;}
+  tbody.innerHTML=list.map(m=>{
+    const breedRec=(m.karteRecords||[]).filter(r=>r.type==='breed').sort((a,b)=>a.date>b.date?-1:1)[0];
+    const breedDate=breedRec?breedRec.date:null;
+    const el=breedDate?elapsedDays(breedDate):null;
+    const pregPlan=breedDate?addDays(breedDate,15):null;
+    return `<tr class="mare-row" onclick="openModal(${m.id})">
+      <td><span class="mono" style="color:var(--text3)">${m.no}</span></td>
+      <td><div class="mare-name">${m.name}</div></td>
+      <td><span style="font-size:12px">${m.sire||'—'}</span></td>
+      <td><span class="mono">${fmtDate(breedDate)}</span></td>
+      <td>${el!=null?daysBadge(el,el>20?'days-warn':'days-normal'):'—'}</td>
+      <td><span class="mono">${fmtDate(pregPlan)}</span></td>
+      <td><span class="status-badge ${m.status==='pregnant'?'s-pregnant':'s-bred'}">${m.status==='pregnant'?'受胎確認':'妊娠鑑定待ち'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== 受胎後経過 =====
+function buildPregList(q){
+  const tbody=document.getElementById('tbody-preg-list');
+  const list=MARES.filter(m=>!m.dischargeDate&&m.status==='pregnant').filter(m=>!q||m.name.includes(q));
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state">受胎確認済みの馬がいません</div></td></tr>`;return;}
+  tbody.innerHTML=list.map(m=>{
+    const pregRec=(m.karteRecords||[]).filter(r=>r.type==='pregnant').sort((a,b)=>a.date>b.date?-1:1)[0];
+    const pregDate=pregRec?pregRec.date:null;
+    const breedRec=(m.karteRecords||[]).filter(r=>r.type==='breed').sort((a,b)=>a.date>b.date?-1:1)[0];
+    const foalPlan=breedRec?addDays(breedRec.date,335):(m.plannedFoal||null);
+    const el=pregDate?elapsedDays(pregDate):null;
+    return `<tr class="mare-row" onclick="openModal(${m.id})">
+      <td><span class="mono" style="color:var(--text3)">${m.no}</span></td>
+      <td><div class="mare-name">${m.name}</div></td>
+      <td><span style="font-size:12px">${m.sire||'—'}</span></td>
+      <td><span class="mono">${fmtDate(pregDate)}</span></td>
+      <td>${el!=null?daysBadge(el,'days-normal'):'—'}</td>
+      <td><span class="mono">${fmtDate(foalPlan)}</span></td>
+      <td><span class="status-badge s-pregnant">受胎確認</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== 当歳・一歳馬 =====
+function buildFoals(q,yearOffset){
+  const targetYear=THIS_YEAR-yearOffset;
+  const tbody=document.getElementById(`tbody-foal${yearOffset}`);
+  const list=FOALS.filter(f=>f.birthYear===targetYear&&f.status!=='discharged').filter(f=>!q||f.name.includes(q)||f.mareName.includes(q));
+  const colCount=yearOffset===1?10:9;
+  if(!list.length){tbody.innerHTML=`<tr><td colspan="${colCount}"><div class="empty-state">${yearOffset===0?'当歳馬':'一歳馬'}がいません</div></td></tr>`;return;}
+  tbody.innerHTML=list.map((f,i)=>{
+    const el=f.birthDate?elapsedDays(f.birthDate):null;
+    const extraCols=yearOffset===1?`
+      <td><span style="font-size:11px">${f.salePlan||f.destination||'—'}</span></td>
+      <td><span style="font-size:11px">${f.trainer||'—'}</span></td>`
+      :`<td><span class="mono" style="font-size:11px">${fmtDate(f.admitDate)}</span></td>`;
+    return `<tr class="mare-row" onclick="openFoalModal('${f.id}')">
+      <td><span class="mono" style="color:var(--text3)">${i+1}</span></td>
+      <td><div class="mare-name">${f.name||'<span style="color:var(--text3)">（未命名）</span>'}</div></td>
+      <td>${f.sex||'—'}</td>
+      <td>${f.coat||'—'}</td>
+      <td><span class="mono">${fmtDate(f.birthDate)}</span></td>
+      <td>${el!=null?daysBadge(el,'days-info'):'—'}</td>
+      <td><span style="font-size:12px">${f.sireName||'—'}</span></td>
+      ${extraCols}
+      <td><span class="status-badge ${f.status==='discharged'?'s-discharged':'s-foaled'}">${f.status==='discharged'?'退厩':'在厩'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== 退厩馬 =====
+function buildDischarged(q){
+  const tbody=document.getElementById('tbody-discharged');
+  const dMares=MARES.filter(m=>m.dischargeDate).filter(m=>!q||m.name.includes(q));
+  const dFoals=FOALS.filter(f=>f.status==='discharged').filter(f=>!q||f.name.includes(f)||f.mareName.includes(q));
+  const all=[
+    ...dMares.map(m=>({id:'m'+m.id,name:m.name,type:'繁殖牝馬',dischargeDate:m.dischargeDate,reason:m.dischargeReason||'',notes:m.notes||'',onclick:`openModal(${m.id})`})),
+    ...dFoals.map(f=>({id:'f'+f.id,name:f.name||'（未命名）',type:f.birthYear===THIS_YEAR?'当歳馬':'一歳馬',dischargeDate:f.dischargeDate,reason:f.dischargeReason||'',destination:f.destination||'',notes:f.notes||'',onclick:`openFoalModal('${f.id}')`}))
+  ].sort((a,b)=>a.dischargeDate>b.dischargeDate?-1:1);
+  if(!all.length){tbody.innerHTML=`<tr><td colspan="6"><div class="empty-state">退厩馬がいません</div></td></tr>`;return;}
+  tbody.innerHTML=all.map((r,i)=>`
+    <tr class="mare-row" onclick="${r.onclick}">
+      <td><span class="mono" style="color:var(--text3)">${i+1}</span></td>
+      <td><div class="mare-name">${r.name}</div></td>
+      <td><span style="font-size:12px;color:var(--text2)">${r.type}</span></td>
+      <td><span class="mono">${fmtDate(r.dischargeDate)}</span></td>
+      <td><span style="font-size:12px">${r.destination||r.reason||'—'}</span></td>
+      <td><span style="font-size:12px;color:var(--text3)">${(r.notes||'').slice(0,30)||'—'}</span></td>
+    </tr>`).join('');
+}
+
+// ===== MODAL 繁殖牝馬 =====
+function openModal(id){
+  currentId=id;
+  const m=MARES.find(x=>x.id===id);if(!m)return;
+  document.getElementById('m-name').textContent=m.name;
+  document.getElementById('m-sub').textContent=`${m.age}歳 / ${m.sire||'種牡馬未定'}${m.dischargeDate?' 【退厩済】':''}`;
+  renderModal(m);
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+
+function renderModal(m){
+  const gest=gestDays(m);
+  const elapsed=m.actualFoal?elapsedDays(m.actualFoal):null;
+  const td=today();
+
+  // スケジュール行
+  const schedRows=[];
+  const kRecs=[...(m.karteRecords||[])].sort((a,b)=>a.date>b.date?1:-1);
+  const hasFoalPlan=kRecs.some(r=>r.type==='foal_plan');
+  // 出産予定日：foal_planカルテがあれば自動行は出さない
+  if(m.plannedFoal&&!hasFoalPlan) schedRows.push({date:m.plannedFoal,label:'出産予定日',type:'foal',done:!!m.actualFoal,auto:true});
+  if(m.actualFoal)schedRows.push({date:m.actualFoal,label:`出産（${m.foalSex||''}${m.coat?' '+m.coat:''}${gest?' 在胎'+gest+'日':''}）`,type:'foal',done:true,auto:true});
+  if(m.actualFoal)schedRows.push({date:addDays(m.actualFoal,9),label:'初回発情検査（+9日）',type:'estrus',done:false,auto:true});
+  kRecs.forEach(r=>{
+    schedRows.push({date:r.date,label:r.text||TLABEL[r.type]||r.type,type:r.type,done:r.done||false,auto:false,id:r.id});
+    if(r.type==='breed'){
+      const pd=addDays(r.date,15);
+      // pregnant/not_pregが既にある、またはpreg_checkカルテ行がある場合は自動行を出さない
+      const alreadyResolved=kRecs.some(k=>(k.type==='pregnant'||k.type==='not_preg'));
+      const alreadyInKarte=kRecs.some(k=>k.type==='preg_check'&&k.date===pd);
+      if(!alreadyResolved&&!alreadyInKarte){
+        schedRows.push({date:pd,label:'妊娠鑑定（種付+15日）',type:'preg_check',done:false,auto:true,breedDate:r.date});
+      }
+    }
+    if(r.type==='pg'){
+      const rd=addDays(r.date,3);
+      const alreadyInKarte=kRecs.some(k=>k.type==='rectal'&&k.date===rd);
+      if(!alreadyInKarte){
+        schedRows.push({date:rd,label:'直腸検査（PG+3日）',type:'rectal',done:false,auto:true});
+      }
+    }
+  });
+  // 重複排除（同日・同typeの行）
+  const seen=new Set();
+  const schedDeduped=schedRows.filter(r=>{
+    const key=`${r.date}_${r.type}`;
+    if(seen.has(key))return false;
+    seen.add(key);return true;
+  });
+  schedDeduped.sort((a,b)=>(!a.date?1:!b.date?-1:a.date>b.date?1:-1));
+
+  const typeDot={foal:'#ec4899',estrus:'#f59e0b',breed:'#3b82f6',preg_check:'#10b981',pg:'#f97316',rectal:'#8b5cf6',blood:'#ef4444',pregnant:'#10b981',not_preg:'#ef4444',foal_plan:'#ec4899',other:'#9ca3af'};
+  const schedHtml=schedDeduped.map(r=>{
+    const cfg={bg:TBGMAP[r.type]||'#f3f4f6',tx:TTXMAP[r.type]||'#374151',dot:typeDot[r.type]||'#9ca3af',label:TLABEL[r.type]||r.type};
+    const isPast=r.date&&r.date<td, isToday=r.date===td;
+    const isFuture=r.date&&r.date>td;
+    const bg=r.done?'#f0fdf4':isToday?'#eff6ff':isPast&&!r.done?'#fafafa':'#fff';
+    const border=r.done?'#86efac':isToday?'#93c5fd':'#e5e7eb';
+
+    // 未来の手動行はインライン編集可能
+    const labelPart = (!r.auto && r.id && isFuture && !r.done)
+      ? `<input
+          value="${r.label.replace(/"/g,'&quot;')}"
+          onblur="updateKarteText('${r.id}',this.value)"
+          onkeydown="if(event.key==='Enter'){this.blur();}"
+          style="font-size:12px;flex:1;border:none;border-bottom:1px dashed #93c5fd;background:transparent;color:#1d4ed8;outline:none;font-family:'Noto Sans JP',sans-serif;min-width:80px;cursor:text"
+          title="クリックして編集"
+        />`
+      : `<span style="font-size:12px;flex:1;color:${r.done?'#059669':isToday?'#1d4ed8':'var(--text)'}">${r.label}</span>`;
+
+    let actionHtml='';
+    if(r.type==='preg_check'&&!r.done){
+      actionHtml=`<button onclick="kartePregnant('${r.breedDate||''}','${r.date}')" style="background:#d1fae5;border:1px solid #6ee7b7;border-radius:6px;padding:3px 10px;color:#065f46;font-size:11px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;white-space:nowrap">受胎</button>
+      <button onclick="karteNotPregnant('${r.date}')" style="background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;padding:3px 10px;color:#991b1b;font-size:11px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;white-space:nowrap">不受胎</button>`;
+    }
+    const delBtn=(!r.auto&&r.id)?`<button onclick="deleteKarte('${r.id}')" style="background:none;border:none;color:#d1d5db;cursor:pointer;font-size:13px;padding:0 2px;flex-shrink:0">✕</button>`:'';
+    return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:${bg};border:1px solid ${border};border-radius:7px;margin-bottom:5px;flex-wrap:wrap">
+      <span style="width:8px;height:8px;border-radius:50%;background:${cfg.dot};flex-shrink:0"></span>
+      <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);white-space:nowrap;min-width:40px">${fmtDate(r.date)}</span>
+      <span class="type-chip" style="background:${cfg.bg};color:${cfg.tx};flex-shrink:0">${cfg.label}</span>
+      ${labelPart}
+      ${actionHtml}
+      ${r.done?`<span style="font-size:10px;color:#059669;flex-shrink:0">✓済</span>`:''}
+      ${delBtn}
+    </div>`;
+  }).join('')||'<div style="color:var(--text3);font-size:12px;padding:6px 0">カルテから入力するとスケジュールが生成されます</div>';
+
+  const typeOptions=[{v:'foal',l:'分娩'},{v:'breed',l:'種付'},{v:'estrus',l:'発情検査'},{v:'pg',l:'PG投与'},{v:'rectal',l:'直腸検査'},{v:'blood',l:'採血'},{v:'preg_check',l:'妊娠鑑定'},{v:'other',l:'その他'}];
+
+  document.getElementById('m-body').innerHTML=`
+    <!-- プロフィール -->
+    <div class="sec-title">繁殖牝馬プロフィール</div>
+    <div class="info-grid-3">
+      <div class="info-field"><label>馬名</label><input type="text" id="f-name" value="${m.name||''}" oninput="autoSave()" /></div>
+      <div class="info-field"><label>生年月日</label><input type="date" id="f-birthdate" value="${m.birthDate||''}" onchange="autoSave()" /></div>
+      <div class="info-field"><label>毛色（本馬）</label><select id="f-marecoat" onchange="autoSave()"><option value="">—</option>${['鹿毛','黒鹿毛','栗毛','芦毛','青鹿毛','青毛','白毛','その他'].map(c=>`<option value="${c}" ${m.mareCoat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="info-field"><label>馬主</label><input type="text" id="f-owner" value="${m.owner||''}" oninput="autoSave()" /></div>
+      <div class="info-field"><label>生産者</label><input type="text" id="f-breeder" value="${m.breeder||''}" oninput="autoSave()" /></div>
+      <div class="info-field"><label>メモ</label><input type="text" id="f-notes" value="${m.notes||''}" oninput="autoSave()" /></div>
+    </div>
+
+    <!-- 血統 -->
+    <div class="sec-title">血統</div>
+    <div class="info-grid-3">
+      <div class="info-field"><label>父</label><input type="text" id="f-father" value="${m.father||''}" oninput="autoSave()" /></div>
+      <div class="info-field"><label>母</label><input type="text" id="f-mother" value="${m.mother||''}" oninput="autoSave()" /></div>
+      <div class="info-field"><label>母父</label><input type="text" id="f-motherfar" value="${m.motherFather||''}" oninput="autoSave()" /></div>
+      <div class="info-field"><label>競走成績</label><input type="text" id="f-race" value="${m.raceRecord||''}" placeholder="例: 12戦3勝" oninput="autoSave()" /></div>
+    </div>
+
+    <!-- 今年の繁殖情報 -->
+    <div class="sec-title">今年の繁殖情報</div>
+    <div class="info-grid-3">
+      <div class="info-field"><label>出産予定日</label><input type="date" id="f-planned" value="${m.plannedFoal||''}" onchange="autoSave()" /></div>
+      <div class="info-field"><label>出産日</label><input type="date" id="f-actual" value="${m.actualFoal||''}" onchange="liveGest();autoSave();" /></div>
+      <div class="info-field"><label>今年在胎日数（自動）</label><div class="computed" id="f-gest">${gest!=null?gest+'日':'—'}</div></div>
+      <div class="info-field"><label>産駒性別</label><select id="f-sex" onchange="autoSave()"><option value="">—</option><option value="牡" ${m.foalSex==='牡'?'selected':''}>牡</option><option value="牝" ${m.foalSex==='牝'?'selected':''}>牝</option></select></div>
+      <div class="info-field"><label>産駒毛色</label><select id="f-coat" onchange="autoSave()"><option value="">—</option>${['鹿毛','黒鹿毛','栗毛','芦毛','青鹿毛','青毛','白毛','その他'].map(c=>`<option value="${c}" ${m.coat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="info-field"><label>前年在胎日数</label><input type="number" id="f-prev1" value="${m.gestPrev1||''}" placeholder="例: 338" oninput="autoSave()" /></div>
+    </div>
+    ${elapsed!=null?`<div style="margin:2px 0 6px;font-size:11px;color:var(--text2)">出産後 <span style="color:var(--amber);font-family:'DM Mono',monospace;font-size:14px;font-weight:500">${elapsed}</span> 日経過</div>`:''}
+
+    <!-- 種牡馬 -->
+    <div class="sec-title">種牡馬</div>
+    <div class="info-grid-3">
+      <div class="info-field"><label>種牡馬（今年）</label><input type="text" id="f-sire" value="${m.sire||''}" oninput="autoSave()" /></div>
+      <div class="info-field"><label>配合予定種牡馬（来年）</label><input type="text" id="f-nextsire" value="${m.nextSire||''}" oninput="autoSave()" /></div>
+      <div class="info-field"><label>ステータス</label><select id="f-status" onchange="autoSave()"><option value="pending" ${m.status==='pending'?'selected':''}>出産予定</option><option value="foaled" ${m.status==='foaled'?'selected':''}>分娩済</option><option value="bred" ${m.status==='bred'?'selected':''}>種付済</option><option value="pregnant" ${m.status==='pregnant'?'selected':''}>受胎確認</option><option value="open" ${m.status==='open'?'selected':''}>空胎</option></select></div>
+    </div>
+
+    <!-- 健康メモ -->
+    <div class="sec-title">健康・体重メモ</div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px 9px">
+      <textarea id="f-health" rows="2" style="background:none;border:none;width:100%;color:var(--text);font-size:12px;font-family:'Noto Sans JP',sans-serif;outline:none;resize:vertical;line-height:1.5" placeholder="体重・体況・ワクチン等…" oninput="autoSave()">${m.healthMemo||''}</textarea>
+    </div>
+
+    <!-- 出産歴 -->
+    <div class="sec-title" style="margin-top:16px">出産歴</div>
+    <div id="foal-history-list">
+      ${(m.foalHistory||[]).length?`
+      <table style="width:100%;border-collapse:collapse;margin-bottom:8px">
+        <thead><tr>
+          <th style="text-align:left;padding:6px 10px;font-size:10px;color:var(--text3);border-bottom:1px solid var(--border)">年</th>
+          <th style="text-align:left;padding:6px 10px;font-size:10px;color:var(--text3);border-bottom:1px solid var(--border)">種牡馬</th>
+          <th style="text-align:left;padding:6px 10px;font-size:10px;color:var(--text3);border-bottom:1px solid var(--border)">性別</th>
+          <th style="text-align:left;padding:6px 10px;font-size:10px;color:var(--text3);border-bottom:1px solid var(--border)">馬名</th>
+          <th style="padding:6px 4px;border-bottom:1px solid var(--border)"></th>
+        </tr></thead>
+        <tbody>${(m.foalHistory||[]).map((h,i)=>`
+          <tr>
+            <td style="padding:7px 10px;border-bottom:1px solid var(--border);font-family:'DM Mono',monospace;font-size:12px">${h.year}</td>
+            <td style="padding:7px 10px;border-bottom:1px solid var(--border);font-size:12px">${h.sire||'—'}</td>
+            <td style="padding:7px 10px;border-bottom:1px solid var(--border);font-size:12px">${h.sex||'—'}</td>
+            <td style="padding:7px 10px;border-bottom:1px solid var(--border);font-size:12px">${h.name||'—'}</td>
+            <td style="padding:7px 4px;border-bottom:1px solid var(--border)"><button onclick="deleteFoalHistory(${i})" style="background:none;border:none;color:#d1d5db;cursor:pointer;font-size:12px">✕</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`:'<div style="color:var(--text3);font-size:12px;padding:4px 0 8px">出産歴なし</div>'}
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 10px">
+      <input type="number" id="fh-year" placeholder="年" style="background:#fff;border:1px solid var(--border2);border-radius:6px;padding:5px 8px;width:70px;font-size:12px;color:var(--text);outline:none" value="${THIS_YEAR-1}" />
+      <input type="text" id="fh-sire" placeholder="種牡馬" style="background:#fff;border:1px solid var(--border2);border-radius:6px;padding:5px 8px;width:130px;font-size:12px;color:var(--text);outline:none;font-family:'Noto Sans JP',sans-serif" />
+      <select id="fh-sex" style="background:#fff;border:1px solid var(--border2);border-radius:6px;padding:5px 8px;font-size:12px;color:var(--text);outline:none;font-family:'Noto Sans JP',sans-serif"><option value="">性別</option><option value="牡">牡</option><option value="牝">牝</option></select>
+      <input type="text" id="fh-name" placeholder="馬名（省略可）" style="background:#fff;border:1px solid var(--border2);border-radius:6px;padding:5px 8px;flex:1;min-width:100px;font-size:12px;color:var(--text);outline:none;font-family:'Noto Sans JP',sans-serif" />
+      <button onclick="addFoalHistory()" style="background:var(--accent2);border:none;border-radius:6px;padding:6px 14px;color:#fff;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;white-space:nowrap">追加</button>
+    </div>
+
+    <!-- スケジュール -->
+    <div class="sec-title" style="margin-top:16px">スケジュール</div>
+    <div id="sched-list">${schedHtml}</div>
+
+    <!-- カルテ入力 -->
+    <div class="sec-title" style="margin-top:14px">カルテ入力 <span style="font-size:9px;color:var(--accent);text-transform:none;letter-spacing:0">※追加ボタンで即時反映</span></div>
+    <div style="background:#f8faff;border:1px solid #e0e7ff;border-radius:9px;padding:10px 12px 8px">
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:7px">
+        <input type="date" id="karte-date" value="${td}" style="background:#fff;border:1px solid var(--border2);border-radius:6px;padding:6px 8px;color:var(--text);font-size:12px;outline:none;color-scheme:light;width:140px" />
+        <select id="karte-type" onchange="toggleP4Input()" style="background:#fff;border:1px solid var(--border2);border-radius:6px;padding:6px 8px;color:var(--text);font-size:12px;font-family:'Noto Sans JP',sans-serif;outline:none">${typeOptions.map(o=>`<option value="${o.v}">${o.l}</option>`).join('')}</select>
+        <div id="p4-inline-wrap" style="display:none;align-items:center;gap:5px">
+          <input type="number" id="karte-p4" placeholder="P4値" step="0.1" min="0" style="background:#fff;border:1px solid var(--border2);border-radius:6px;padding:6px 8px;color:var(--text);font-size:12px;width:85px;outline:none;color-scheme:light" />
+          <span style="font-size:11px;color:var(--text3)">ng/ml</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:7px;align-items:flex-end">
+        <textarea id="karte-text" rows="2" placeholder="内容・所見・処置など…（省略可）" style="flex:1;background:#fff;border:1px solid var(--border2);border-radius:6px;padding:6px 8px;color:var(--text);font-size:12px;font-family:'Noto Sans JP',sans-serif;outline:none;resize:vertical;line-height:1.5"></textarea>
+        <button onclick="addKarte()" style="background:var(--accent2);border:none;border-radius:6px;padding:8px 16px;color:#fff;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;white-space:nowrap;align-self:flex-end">追加</button>
+      </div>
+    </div>
+
+    <!-- 過去カルテアーカイブ -->
+    ${Object.keys(m.karteArchive||{}).length?`
+    <div class="sec-title" style="margin-top:16px">過去のカルテ記録</div>
+    ${Object.keys(m.karteArchive).sort((a,b)=>b-a).map(yr=>`
+      <div style="margin-bottom:8px">
+        <button onclick="toggleArchive(this,'arc-${yr}')" style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:6px 14px;width:100%;text-align:left;cursor:pointer;font-size:12px;color:var(--text2);font-family:'Noto Sans JP',sans-serif;display:flex;justify-content:space-between;align-items:center">
+          <span>${yr}年のカルテ（${(m.karteArchive[yr]||[]).length}件）</span>
+          <span style="font-size:10px">▼</span>
+        </button>
+        <div id="arc-${yr}" style="display:none;margin-top:4px">
+          ${(m.karteArchive[yr]||[]).sort((a,b)=>a.date>b.date?1:-1).map(r=>`
+            <div style="display:flex;gap:8px;padding:7px 10px;background:#fafafa;border:1px solid #e5e7eb;border-radius:6px;margin-bottom:4px;align-items:center">
+              <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);white-space:nowrap">${r.date||''}</span>
+              <span class="type-chip" style="background:${TBGMAP[r.type]||'#f3f4f6'};color:${TTXMAP[r.type]||'#374151'};flex-shrink:0">${TLABEL[r.type]||r.type}</span>
+              <span style="font-size:12px;color:var(--text2)">${r.text||''}</span>
+              ${r.done?'<span style="font-size:10px;color:#059669;flex-shrink:0">✓済</span>':''}
+            </div>`).join('')}
+        </div>
+      </div>`).join('')}
+    `:''}
+  `;
+}
+
+function liveGest(){
+  const m=MARES.find(x=>x.id===currentId);if(!m)return;
+  const a=document.getElementById('f-actual').value;
+  const p=document.getElementById('f-planned').value;
+  if(a&&p)document.getElementById('f-gest').textContent=daysDiff(addDays(p,-335),a)+'日';
+}
+function toggleP4Input(){
+  const type=document.getElementById('karte-type')?.value;
+  const wrap=document.getElementById('p4-inline-wrap');
+  if(wrap)wrap.style.display=(type==='blood')?'flex':'none';
+}
+function addKarte(){
+  const m=MARES.find(x=>x.id===currentId);if(!m)return;
+  const date=document.getElementById('karte-date').value;
+  const type=document.getElementById('karte-type').value;
+  const text=document.getElementById('karte-text').value.trim();
+  if(!date)return;
+  const id='k'+Date.now();
+
+  // 採血タイプの場合：P4値をテキストに含める＋p4Recordsに記録
+  let finalText=text;
+  if(type==='blood'){
+    const p4Val=document.getElementById('karte-p4')?.value;
+    if(p4Val){
+      const p4Num=parseFloat(p4Val);
+      const judge=p4Num>=1.0?'黄体期':'発情期';
+      finalText=`P4 ${p4Val} ng/ml（${judge}）${text?'　'+text:''}`;
+      if(!m.p4Records)m.p4Records=[];
+      m.p4Records.push({date,value:p4Num.toFixed(2)});
+      const p4El=document.getElementById('karte-p4');
+      if(p4El)p4El.value='';
+    }
+  }
+
+  // 分娩タイプの場合：在胎日数を自動計算
+  if(type==='foal'){
+    m.actualFoal=date;
+    const gest=gestDays(m);
+    const gestStr=gest?` 在胎${gest}日`:'';
+    finalText=text||(gestStr?'分娩'+gestStr:'分娩');
+    if(m.status==='pending')m.status='foaled';
+    const estrus9=addDays(date,9);
+    const alreadyEstrus=m.karteRecords.some(k=>k.type==='estrus'&&k.date===estrus9);
+    if(!alreadyEstrus){
+      m.karteRecords.push({id:'k'+Date.now()+'e9',date:estrus9,type:'estrus',text:'初回発情検査',done:false});
+    }
+  }
+
+  m.karteRecords.push({id,date,type,text:finalText,done:false});
+  if(type==='breed')m.status='bred';
+  const textEl2=document.getElementById('karte-text');
+  if(textEl2)textEl2.value='';
+  saveData();renderModal(m);
+}
+function deleteKarte(kid){
+  const m=MARES.find(x=>x.id===currentId);if(!m)return;
+  m.karteRecords=m.karteRecords.filter(r=>r.id!==kid);
+  saveData();renderModal(m);
+}
+function updateKarteText(kid, newText){
+  const m=MARES.find(x=>x.id===currentId);if(!m)return;
+  const r=m.karteRecords.find(x=>x.id===kid);
+  if(!r)return;
+  if(r.text===newText)return; // 変更なし
+  r.text=newText;
+  saveData();
+  // スケジュール行のみ再描画（モーダル全体はリロードしない）
+}
+function kartePregnant(breedDate, checkDate){
+  const m=MARES.find(x=>x.id===currentId);if(!m)return;
+  // 受胎確認が既にあれば何もしない
+  const alreadyPregnant=m.karteRecords.some(r=>r.type==='pregnant');
+  if(alreadyPregnant){renderModal(m);return;}
+  // preg_check行をdone化
+  m.karteRecords.forEach(r=>{if(r.type==='preg_check'&&r.date===checkDate)r.done=true;});
+  // 受胎確認を1件だけ追加
+  m.karteRecords.push({id:'k'+Date.now(),date:checkDate,type:'pregnant',text:'受胎確認',done:true});
+  m.status='pregnant';
+  // 分娩予定日（foal_plan）をまだ追加していなければ1件だけ追加
+  const alreadyFoalPlan=m.karteRecords.some(r=>r.type==='foal_plan');
+  if(!alreadyFoalPlan&&breedDate){
+    const foalPlan=addDays(breedDate,335);
+    m.karteRecords.push({id:'k'+(Date.now()+1),date:foalPlan,type:'foal_plan',text:'分娩予定（種付+335日）',done:false});
+    m.plannedFoal=foalPlan;
+  }
+  saveData();renderModal(m);
+}
+
+function karteNotPregnant(checkDate){
+  const m=MARES.find(x=>x.id===currentId);if(!m)return;
+  // 重複防止
+  let alreadyDone=m.karteRecords.some(r=>r.type==='not_preg'&&r.date===checkDate);
+  if(alreadyDone){renderModal(m);return;}
+  m.karteRecords.forEach(r=>{if(r.type==='preg_check'&&r.date===checkDate)r.done=true;});
+  m.karteRecords.push({id:'k'+Date.now(),date:checkDate,type:'not_preg',text:'不受胎確認',done:true});
+  m.status='open';
+  // 次回PG投与日を入力してスケジュールに追加
+  const nextDate=prompt('次回PG投与予定日を入力してください（例：2026-05-01）\n（キャンセルで発情検査予定として追加）','');
+  if(nextDate&&nextDate.match(/^\d{4}-\d{2}-\d{2}$/)){
+    m.karteRecords.push({id:'k'+Date.now()+1,date:nextDate,type:'pg',text:'PG投与予定',done:false});
+    // +3日直腸検査は自動生成されるので追加不要
+  } else {
+    // 発情検査予定として追加（約21日後を初期値に）
+    const estDate=addDays(checkDate,21);
+    const estInput=prompt('次回発情検査予定日を入力してください（例：2026-05-01）',estDate||'');
+    if(estInput&&estInput.match(/^\d{4}-\d{2}-\d{2}$/)){
+      m.karteRecords.push({id:'k'+Date.now()+1,date:estInput,type:'estrus',text:'次回発情検査予定',done:false});
+    }
+  }
+  saveData();renderModal(m);
+}
+function addP4(){
+  const m=MARES.find(x=>x.id===currentId);if(!m)return;
+  const date=document.getElementById('p4-date').value;
+  const val=document.getElementById('p4-val').value;
+  if(!date||!val)return;
+  m.p4Records.push({date,value:parseFloat(val).toFixed(2)});
+  document.getElementById('p4-val').value='';
+  saveData();renderModal(m);
+}
+function deleteP4(idx){
+  const m=MARES.find(x=>x.id===currentId);if(!m)return;
+  const recs=[...m.p4Records].sort((a,b)=>a.date>b.date?-1:1);
+  const t=recs[idx];
+  m.p4Records=m.p4Records.filter(r=>!(r.date===t.date&&r.value===t.value));
+  saveData();renderModal(m);
+}
+function dischargeModal(){
+  const m=MARES.find(x=>x.id===currentId);if(!m)return;
+  const dt=prompt('退厩日を入力してください（例：2026-04-15）',today());
+  if(!dt)return;
+  const reason=prompt('退厩理由（売却・死亡・移動など）','');
+  m.dischargeDate=dt;
+  m.dischargeReason=reason||'';
+  saveData();closeModal();buildCurrentTab();
+}
+function autoSave(){
+  const m=MARES.find(x=>x.id===currentId);if(!m)return;
+  const g=id=>{const el=document.getElementById(id);return el?el.value:null;};
+  m.name        =g('f-name')||m.name;
+  m.birthDate   =g('f-birthdate')||'';
+  m.mareCoat    =g('f-marecoat')||'';
+  m.owner       =g('f-owner')||'';
+  m.breeder     =g('f-breeder')||'';
+  m.father      =g('f-father')||'';
+  m.mother      =g('f-mother')||'';
+  m.motherFather=g('f-motherfar')||'';
+  m.raceRecord  =g('f-race')||'';
+  m.healthMemo  =g('f-health')||'';
+  m.plannedFoal =g('f-planned')||null;
+  m.actualFoal  =g('f-actual')||null;
+  m.foalSex     =g('f-sex')||null;
+  m.coat        =g('f-coat')||null;
+  m.gestPrev1   =g('f-prev1')?parseInt(g('f-prev1')):null;
+  m.sire        =g('f-sire')||'';
+  m.nextSire    =g('f-nextsire')||'';
+  m.status      =g('f-status')||'open';
+  m.notes       =g('f-notes')||'';
+  if(m.actualFoal&&m.status==='pending')m.status='foaled';
+  syncFoalsFromMares();
+  saveData();
+  // ヘッダーの馬名だけ更新（再レンダリングせず）
+  const nameEl=document.getElementById('m-name');
+  if(nameEl&&m.name)nameEl.textContent=m.name;
+}
+
+function addFoalHistory(){
+  const m=MARES.find(x=>x.id===currentId);if(!m)return;
+  const year=document.getElementById('fh-year').value;
+  const sire=document.getElementById('fh-sire').value.trim();
+  const sex=document.getElementById('fh-sex').value;
+  const name=document.getElementById('fh-name').value.trim();
+  if(!year)return;
+  if(!m.foalHistory)m.foalHistory=[];
+  m.foalHistory.push({year:parseInt(year),sire,sex,name});
+  m.foalHistory.sort((a,b)=>b.year-a.year);
+  saveData();renderModal(m);
+}
+
+function deleteFoalHistory(idx){
+  const m=MARES.find(x=>x.id===currentId);if(!m||!m.foalHistory)return;
+  m.foalHistory.splice(idx,1);
+  saveData();renderModal(m);
+}
+
+function openAddMare(){
+  const newId=Math.max(...MARES.map(x=>x.id))+1;
+  const newM={
+    id:newId, no:'', name:'新規繁殖牝馬', age:0, sire:'', plannedFoal:'', actualFoal:null,
+    foalSex:null, coat:null, gestPrev1:null, nextSire:'', status:'open',
+    admitDate:today(), dischargeDate:null, dischargeReason:'',
+    karteRecords:[], p4Records:[], notes:'',
+    birthDate:'', mareCoat:'', father:'', mother:'', motherFather:'',
+    owner:'', breeder:'', raceRecord:'', healthMemo:'', foalHistory:[]
+  };
+  MARES.push(newM);
+  saveData();
+  openModal(newId);
+}
+function closeModal(){
+  document.getElementById('modal-overlay').classList.add('hidden');
+  document.body.style.overflow='';
+  currentId=null;
+  buildCalendar();
+  buildCurrentTab();
+}
+function closeBg(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+
+function toggleArchive(btn,id){
+  const el=document.getElementById(id);if(!el)return;
+  const open=el.style.display==='block';
+  el.style.display=open?'none':'block';
+  btn.querySelector('span:last-child').textContent=open?'▼':'▲';
+}
+
+function moveFoal(fid){
+  const f=FOALS.find(x=>x.id===fid);if(!f)return;
+  const dest=prompt(`${f.name||f.mareName+'産駒'} の移動先\n（セール名・育成牧場名など）`,'');
+  if(dest===null)return;
+  const dt=prompt('移動日（例：2026-08-01）',today());
+  if(!dt)return;
+  f.status='discharged';
+  f.dischargeDate=dt;
+  f.destination=dest||'';
+  f.dischargeReason=dest?'移動（'+dest+')':'移動';
+  saveData();buildCurrentTab();
+}
+
+// ===== MODAL 産駒 =====
+function openFoalModal(fid){
+  currentFoalId=fid;
+  const f=FOALS.find(x=>x.id===fid);if(!f)return;
+  document.getElementById('fm-name').textContent=f.name||'（未命名）';
+  document.getElementById('fm-sub').textContent=`${f.birthYear}年生 / 母:${f.mareName||'—'} 父:${f.sireName||'—'}`;
+  renderFoalModal(f);
+  document.getElementById('foal-modal-overlay').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function openAddFoal(yearOffset){
+  const birthYear=THIS_YEAR-yearOffset;
+  const newF={id:'f'+Date.now(),name:'',sex:'',coat:'',birthDate:'',birthYear,mareId:null,mareName:'',sireName:'',admitDate:'',dischargeDate:null,dischargeReason:'',destination:'',salePlan:'',saleDate:'',trainer:'',trainingFarm:'',scheduledDischarge:'',notes:'',status:'in'};
+  FOALS.push(newF);
+  saveData();openFoalModal(newF.id);
+}
+function renderFoalModal(f){
+  const el=f.birthDate?elapsedDays(f.birthDate):null;
+  const isYearling=f.birthYear===THIS_YEAR-1;
+  document.getElementById('fm-body').innerHTML=`
+    <div class="sec-title">産駒基本情報</div>
+    <div class="info-grid-3">
+      <div class="info-field"><label>馬名</label><input type="text" id="ff-name" value="${f.name||''}" placeholder="未命名" oninput="autoSaveFoal()" /></div>
+      <div class="info-field"><label>生年月日（＝入厩日）</label><input type="date" id="ff-birth" value="${f.birthDate||''}" onchange="autoSaveFoal()" /></div>
+      <div class="info-field"><label>性別</label><select id="ff-sex" onchange="autoSaveFoal()"><option value="">—</option><option value="牡" ${f.sex==='牡'?'selected':''}>牡</option><option value="牝" ${f.sex==='牝'?'selected':''}>牝</option></select></div>
+      <div class="info-field"><label>毛色</label><select id="ff-coat" onchange="autoSaveFoal()"><option value="">—</option>${['鹿毛','黒鹿毛','栗毛','芦毛','青鹿毛','青毛','白毛','その他'].map(c=>`<option value="${c}" ${f.coat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="info-field"><label>母馬</label><input type="text" id="ff-mare" value="${f.mareName||''}" oninput="autoSaveFoal()" /></div>
+      <div class="info-field"><label>父馬</label><input type="text" id="ff-sire" value="${f.sireName||''}" oninput="autoSaveFoal()" /></div>
+    </div>
+    ${el!=null?`<div style="margin:2px 0 8px;font-size:11px;color:var(--text2)">日齢 <span style="color:var(--accent);font-family:'DM Mono',monospace;font-size:14px;font-weight:500">${el}</span> 日</div>`:''}
+
+    ${isYearling?`
+    <div class="sec-title">移動・次のスケジュール</div>
+    <div class="info-grid-3">
+      <div class="info-field"><label>セール予定</label><input type="text" id="ff-sale-plan" value="${f.salePlan||''}" placeholder="例: 北海道セール・HBA" oninput="autoSaveFoal()" /></div>
+      <div class="info-field"><label>セール予定日</label><input type="date" id="ff-sale-date" value="${f.saleDate||''}" onchange="autoSaveFoal()" /></div>
+      <div class="info-field"><label>退厩予定日</label><input type="date" id="ff-sched-discharge" value="${f.scheduledDischarge||''}" onchange="autoSaveFoal()" /></div>
+      <div class="info-field"><label>育成場</label><input type="text" id="ff-training-farm" value="${f.trainingFarm||''}" placeholder="例: ○○育成牧場" oninput="autoSaveFoal()" /></div>
+      <div class="info-field"><label>調教師</label><input type="text" id="ff-trainer" value="${f.trainer||''}" placeholder="例: ○○調教師" oninput="autoSaveFoal()" /></div>
+      <div class="info-field"><label>移動先（確定後）</label><input type="text" id="ff-dest" value="${f.destination||''}" placeholder="確定後に入力" oninput="autoSaveFoal()" /></div>
+    </div>
+    `:`
+    <div class="info-grid" style="margin-top:4px">
+      <div class="info-field"><label>移動先</label><input type="text" id="ff-dest" value="${f.destination||''}" placeholder="セール・育成場など" oninput="autoSaveFoal()" /></div>
+    </div>
+    `}
+
+    <div class="sec-title">退厩記録</div>
+    <div class="info-grid">
+      <div class="info-field"><label>退厩日（実績）</label><input type="date" id="ff-discharge" value="${f.dischargeDate||''}" onchange="autoSaveFoal()" /></div>
+      <div class="info-field"><label>メモ</label><input type="text" id="ff-notes" value="${f.notes||''}" oninput="autoSaveFoal()" /></div>
+    </div>
+
+    ${isYearling&&(f.salePlan||f.saleDate||f.scheduledDischarge)?`
+    <div class="sec-title" style="margin-top:10px">スケジュール確認</div>
+    <div style="background:#f8faff;border:1px solid #e0e7ff;border-radius:8px;padding:10px 12px;">
+      ${f.scheduledDischarge?`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span style="width:8px;height:8px;border-radius:50%;background:#f97316;flex-shrink:0"></span>
+        <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);min-width:44px">${fmtDate(f.scheduledDischarge)}</span>
+        <span style="font-size:10px;padding:2px 6px;border-radius:6px;background:#ffedd5;color:#7c2d12;flex-shrink:0">退厩予定</span>
+        <span style="font-size:12px;color:var(--text)">${f.trainingFarm||f.destination||''}</span>
+      </div>`:''}
+      ${f.saleDate?`<div style="display:flex;align-items:center;gap:8px">
+        <span style="width:8px;height:8px;border-radius:50%;background:#3b82f6;flex-shrink:0"></span>
+        <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);min-width:44px">${fmtDate(f.saleDate)}</span>
+        <span style="font-size:10px;padding:2px 6px;border-radius:6px;background:#dbeafe;color:#1e3a8a;flex-shrink:0">セール</span>
+        <span style="font-size:12px;color:var(--text)">${f.salePlan||''}</span>
+      </div>`:''}
+    </div>`:''}
+  `;
+}
+function dischargeFoal(){
+  const f=FOALS.find(x=>x.id===currentFoalId);if(!f)return;
+  const dt=prompt('退厩日を入力（例：2026-08-01）',today());if(!dt)return;
+  const dest=prompt('移動先（セール名・育成牧場など）','');
+  f.dischargeDate=dt;
+  f.destination=dest||'';
+  f.dischargeReason=dest?'移動（'+dest+')':'退厩';
+  f.status='discharged';
+  saveData();closeFoalModal();buildCurrentTab();
+}
+function autoSaveFoal(){
+  const f=FOALS.find(x=>x.id===currentFoalId);if(!f)return;
+  const g=id=>{const el=document.getElementById(id);return el?el.value:null;};
+  f.name             =g('ff-name')||'';
+  f.birthDate        =g('ff-birth')||'';
+  f.admitDate        =f.birthDate;  // 入厩日＝生まれた日
+  f.sex              =g('ff-sex')||'';
+  f.coat             =g('ff-coat')||'';
+  f.mareName         =g('ff-mare')||'';
+  f.sireName         =g('ff-sire')||'';
+  f.salePlan         =g('ff-sale-plan')||'';
+  f.saleDate         =g('ff-sale-date')||'';
+  f.scheduledDischarge=g('ff-sched-discharge')||'';
+  f.trainingFarm     =g('ff-training-farm')||'';
+  f.trainer          =g('ff-trainer')||'';
+  f.destination      =g('ff-dest')||'';
+  f.dischargeDate    =g('ff-discharge')||null;
+  f.dischargeReason  =f.destination?'移動（'+f.destination+')':f.dischargeDate?'退厩':'';
+  f.notes            =g('ff-notes')||'';
+  f.status           =f.dischargeDate?'discharged':'in';
+  saveData();
+  const nameEl=document.getElementById('fm-name');
+  if(nameEl&&f.name)nameEl.textContent=f.name;
+  // スケジュール確認欄を再描画
+  const m=MARES.find(x=>x.id===f.mareId);
+  if(m)renderFoalModal(f);
+}
+function closeFoalModal(){
+  document.getElementById('foal-modal-overlay').classList.add('hidden');
+  document.body.style.overflow='';
+  currentFoalId=null;
+  buildCurrentTab();
+}
+function closeFoalBg(e){if(e.target===document.getElementById('foal-modal-overlay'))closeFoalModal();}
+
+// ===== TAB SWITCHING =====
+let currentTab='calendar';
+function filterBreeding(q){buildBreeding(q);}
+function filterBreedList(q){buildBreedList(q);}
+function filterPregList(q){buildPregList(q);}
+function filterFoals(q,yo){buildFoals(q,yo);}
+function filterDischarged(q){buildDischarged(q);}
+
+function buildCurrentTab(){
+  if(currentTab==='calendar')buildCalendar();
+  else if(currentTab==='breeding')buildBreeding('');
+  else if(currentTab==='breed-list')buildBreedList('');
+  else if(currentTab==='preg-list')buildPregList('');
+  else if(currentTab==='foal0')buildFoals('',0);
+  else if(currentTab==='foal1')buildFoals('',1);
+  else if(currentTab==='discharged')buildDischarged('');
+}
+function switchMain(t){
+  const tabs=['calendar','breeding','breed-list','preg-list','foal0','foal1','discharged'];
+  tabs.forEach(id=>{const el=document.getElementById('tab-'+id);if(el)el.style.display='none';});
+  document.getElementById('tab-'+t).style.display='';
+  document.querySelectorAll('.main-tab').forEach((tab,i)=>tab.classList.toggle('active',tabs[i]===t));
+  currentTab=t;
+  buildCurrentTab();
+}
+
+loadData();
+weekOffset(0,true);
+buildBreeding('');
+</script>
+</body>
+</html>
